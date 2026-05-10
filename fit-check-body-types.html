@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fit Check: What's Your Body Type?</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #fce4ec 0%, #f3e5f5 50%, #e8eaf6 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 24px;
+      padding: 40px 36px;
+      max-width: 560px;
+      width: 100%;
+      box-shadow: 0 12px 48px rgba(0,0,0,0.12);
+    }
+
+    /* ── Header ── */
+    .header { text-align: center; margin-bottom: 32px; }
+    .header .emoji { font-size: 3rem; display: block; margin-bottom: 10px; }
+    .header h1 { font-size: 1.6rem; color: #1a1a2e; line-height: 1.3; }
+    .header p  { color: #888; margin-top: 6px; font-size: 0.95rem; }
+
+    /* ── Progress ── */
+    .progress-wrap { margin-bottom: 28px; }
+    .progress-label { font-size: 0.8rem; color: #aaa; margin-bottom: 6px; text-align: right; }
+    .progress-bar { height: 6px; background: #f0f0f0; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #e91e8c, #9c27b0); border-radius: 99px; transition: width 0.4s ease; }
+
+    /* ── Question ── */
+    .question-num { font-size: 0.78rem; font-weight: 600; color: #e91e8c; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+    .question-text { font-size: 1.2rem; font-weight: 600; color: #1a1a2e; margin-bottom: 22px; line-height: 1.4; }
+
+    /* ── Options ── */
+    .options { display: flex; flex-direction: column; gap: 12px; }
+    .option {
+      border: 2px solid #eee;
+      border-radius: 14px;
+      padding: 14px 18px;
+      cursor: pointer;
+      font-size: 0.97rem;
+      color: #333;
+      transition: border-color 0.2s, background 0.2s, transform 0.1s;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .option:hover { border-color: #e91e8c; background: #fce4ec; transform: translateX(3px); }
+    .option.selected { border-color: #9c27b0; background: #f3e5f5; color: #4a148c; font-weight: 600; }
+    .option .opt-icon { font-size: 1.3rem; flex-shrink: 0; }
+
+    /* ── Navigation ── */
+    .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; }
+    .btn {
+      padding: 12px 28px;
+      border: none;
+      border-radius: 50px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: linear-gradient(135deg, #e91e8c, #9c27b0); color: #fff; }
+    .btn-primary:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn-ghost { background: transparent; color: #aaa; padding-left: 0; }
+    .btn-ghost:hover { color: #555; }
+
+    /* ── Result ── */
+    .result { display: none; text-align: center; }
+    .result-emoji { font-size: 5rem; display: block; margin-bottom: 12px; }
+    .result-type { font-size: 1.8rem; font-weight: 700; color: #4a148c; margin-bottom: 6px; }
+    .result-subtitle { font-size: 1rem; color: #888; margin-bottom: 24px; }
+    .result-desc {
+      background: linear-gradient(135deg, #fce4ec, #f3e5f5);
+      border-radius: 16px;
+      padding: 20px 22px;
+      text-align: left;
+      margin-bottom: 20px;
+    }
+    .result-desc h3 { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: #e91e8c; margin-bottom: 10px; }
+    .result-desc ul { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+    .result-desc ul li::before { content: '✓  '; font-weight: 700; color: #9c27b0; }
+    .result-desc ul li { font-size: 0.93rem; color: #444; }
+    .btn-retake { margin-top: 8px; background: #f5f5f5; color: #555; }
+    .btn-retake:hover { background: #ebebeb; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="card">
+
+  <!-- Quiz section -->
+  <div id="quiz-section">
+    <div class="header">
+      <span class="emoji">👗</span>
+      <h1>Fit Check: What's Your Body Type?</h1>
+      <p>7 quick questions to find your perfect style fit</p>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-label" id="progress-label">1 of 7</div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:14%"></div></div>
+    </div>
+
+    <div class="question-num" id="q-num">Question 1</div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options" id="options"></div>
+
+    <div class="nav">
+      <button class="btn btn-ghost" id="btn-back" onclick="goBack()">← Back</button>
+      <button class="btn btn-primary" id="btn-next" onclick="goNext()" disabled>Next →</button>
+    </div>
+  </div>
+
+  <!-- Result section -->
+  <div class="result" id="result-section">
+    <span class="result-emoji" id="r-emoji"></span>
+    <div class="result-type" id="r-type"></div>
+    <div class="result-subtitle" id="r-subtitle"></div>
+    <div class="result-desc">
+      <h3>Your Style Cheat Sheet</h3>
+      <ul id="r-tips"></ul>
+    </div>
+    <button class="btn btn-retake" onclick="retake()">🔄 Retake Quiz</button>
+  </div>
+
+</div>
+
+<script>
+  const questions = [
+    {
+      text: "Where do you tend to carry the most weight?",
+      options: [
+        { icon: "🎯", text: "Around my middle / tummy",   scores: { apple: 3, pear: 0, hourglass: 0, rect: 1, inv: 0 } },
+        { icon: "🍑", text: "Hips, thighs & bottom",        scores: { apple: 0, pear: 3, hourglass: 1, rect: 0, inv: 0 } },
+        { icon: "⚖️", text: "Evenly — top & bottom balance", scores: { apple: 0, pear: 0, hourglass: 3, rect: 1, inv: 0 } },
+        { icon: "📏", text: "Fairly evenly all over",        scores: { apple: 1, pear: 0, hourglass: 0, rect: 3, inv: 0 } },
+        { icon: "💪", text: "Shoulders & upper body",        scores: { apple: 0, pear: 0, hourglass: 0, rect: 0, inv: 3 } }
+      ]
+    },
+    {
+      text: "How would you compare your shoulder width to your hip width?",
+      options: [
+        { icon: "🔼", text: "Shoulders clearly wider than hips", scores: { apple: 1, pear: 0, hourglass: 0, rect: 0, inv: 3 } },
+        { icon: "🔽", text: "Hips clearly wider than shoulders", scores: { apple: 0, pear: 3, hourglass: 0, rect: 0, inv: 0 } },
+        { icon: "↔️", text: "About the same width",             scores: { apple: 1, pear: 0, hourglass: 2, rect: 3, inv: 0 } },
+        { icon: "⏳", text: "Similar width with a defined waist", scores: { apple: 0, pear: 0, hourglass: 3, rect: 0, inv: 0 } }
+      ]
+    },
+    {
+      text: "How defined is your waist?",
+      options: [
+        { icon: "✨", text: "Very defined — clearly narrower",  scores: { apple: 0, pear: 1, hourglass: 3, rect: 0, inv: 0 } },
+        { icon: "〰️", text: "Slightly defined",                 scores: { apple: 0, pear: 2, hourglass: 1, rect: 1, inv: 1 } },
+        { icon: "➖", text: "Not very defined / straight",      scores: { apple: 1, pear: 0, hourglass: 0, rect: 3, inv: 2 } },
+        { icon: "🎈", text: "Wider than my hips & shoulders",   scores: { apple: 3, pear: 0, hourglass: 0, rect: 0, inv: 0 } }
+      ]
+    },
+    {
+      text: "Which part of your body is hardest to fit in clothes?",
+      options: [
+        { icon: "👖", text: "Waistband gaps at the back",    scores: { apple: 0, pear: 3, hourglass: 2, rect: 0, inv: 0 } },
+        { icon: "👗", text: "Tops are tight around the middle", scores: { apple: 3, pear: 0, hourglass: 0, rect: 0, inv: 0 } },
+        { icon: "👕", text: "Shoulders are tight in tops",   scores: { apple: 0, pear: 0, hourglass: 0, rect: 0, inv: 3 } },
+        { icon: "📐", text: "Everything fits pretty evenly",  scores: { apple: 0, pear: 0, hourglass: 0, rect: 3, inv: 0 } },
+        { icon: "⏳", text: "Waist fits but hips/bust are snug", scores: { apple: 0, pear: 1, hourglass: 3, rect: 0, inv: 0 } }
+      ]
+    },
+    {
+      text: "When you gain weight, where does it show first?",
+      options: [
+        { icon: "🎯", text: "Belly & waist",      scores: { apple: 3, pear: 0, hourglass: 0, rect: 1, inv: 1 } },
+        { icon: "🍑", text: "Hips & thighs",      scores: { apple: 0, pear: 3, hourglass: 1, rect: 0, inv: 0 } },
+        { icon: "💪", text: "Upper body & arms",  scores: { apple: 1, pear: 0, hourglass: 0, rect: 0, inv: 3 } },
+        { icon: "⚖️", text: "All over evenly",    scores: { apple: 0, pear: 0, hourglass: 1, rect: 3, inv: 0 } },
+        { icon: "⏳", text: "Proportionally everywhere", scores: { apple: 0, pear: 0, hourglass: 3, rect: 1, inv: 0 } }
+      ]
+    },
+    {
+      text: "Which bottom style tends to fit you best off the rack?",
+      options: [
+        { icon: "👖", text: "Straight-leg or wide-leg trousers", scores: { apple: 2, pear: 0, hourglass: 0, rect: 3, inv: 2 } },
+        { icon: "🩲", text: "Stretchy waistband styles",         scores: { apple: 3, pear: 1, hourglass: 0, rect: 1, inv: 0 } },
+        { icon: "📐", text: "A-line or flared skirts",           scores: { apple: 1, pear: 3, hourglass: 1, rect: 0, inv: 0 } },
+        { icon: "⏳", text: "Fitted / bodycon styles",           scores: { apple: 0, pear: 0, hourglass: 3, rect: 0, inv: 0 } },
+        { icon: "🩳", text: "Slim / skinny cuts",               scores: { apple: 0, pear: 0, hourglass: 0, rect: 1, inv: 3 } }
+      ]
+    },
+    {
+      text: "How would friends describe your silhouette?",
+      options: [
+        { icon: "⏳", text: "Curvy with a defined waist",  scores: { apple: 0, pear: 0, hourglass: 3, rect: 0, inv: 0 } },
+        { icon: "🍐", text: "Smaller on top, fuller below", scores: { apple: 0, pear: 3, hourglass: 0, rect: 0, inv: 0 } },
+        { icon: "🔺", text: "Broader on top, narrower below", scores: { apple: 0, pear: 0, hourglass: 0, rect: 0, inv: 3 } },
+        { icon: "📏", text: "Straight up and down",         scores: { apple: 0, pear: 0, hourglass: 0, rect: 3, inv: 1 } },
+        { icon: "🍎", text: "Rounder in the middle",        scores: { apple: 3, pear: 0, hourglass: 0, rect: 1, inv: 0 } }
+      ]
+    }
+  ];
+
+  const results = {
+    apple: {
+      emoji: "🍎",
+      type: "Apple Body Type",
+      subtitle: "Bold, beautiful & full of confidence",
+      tips: [
+        "Empire waist tops & dresses to skim the tummy",
+        "V-necks and wrap tops to elongate the torso",
+        "Straight-leg or wide-leg trousers to balance proportions",
+        "Avoid clingy fabrics around the midsection",
+        "Great legs? Show them off with shorter hemlines!"
+      ]
+    },
+    pear: {
+      emoji: "🍐",
+      type: "Pear Body Type",
+      subtitle: "Curves in all the right places",
+      tips: [
+        "Statement tops & bright colours on the upper body",
+        "A-line skirts and wide-leg trousers to flow over hips",
+        "Boat necks, off-shoulder & structured shoulders to balance",
+        "Dark, solid colours on the bottom half",
+        "High-waisted styles to celebrate your waist"
+      ]
+    },
+    hourglass: {
+      emoji: "⏳",
+      type: "Hourglass Body Type",
+      subtitle: "Perfectly balanced proportions",
+      tips: [
+        "Wrap dresses — your best friend, always",
+        "Belted styles to highlight your defined waist",
+        "Fitted cuts that follow your natural curves",
+        "High-waisted bottoms paired with tucked-in tops",
+        "Avoid boxy or shapeless silhouettes — you've got curves, show them!"
+      ]
+    },
+    rect: {
+      emoji: "📏",
+      type: "Rectangle Body Type",
+      subtitle: "Sleek, athletic & endlessly versatile",
+      tips: [
+        "Peplum tops and ruffles to add curves",
+        "Belts to create the illusion of a waist",
+        "Layering to add dimension — blazers, cardigans, jackets",
+        "High-waisted bottoms with volume (pleats, A-line)",
+        "You can pull off almost any silhouette — experiment!"
+      ]
+    },
+    inv: {
+      emoji: "🔺",
+      type: "Inverted Triangle Body Type",
+      subtitle: "Strong, statuesque & striking",
+      tips: [
+        "Wide-leg trousers & A-line skirts to add volume below",
+        "V-necks and simple tops to draw the eye down",
+        "Avoid heavy shoulder details — ruffles, pads, or bold prints on top",
+        "Bold patterns and colour on the bottom half",
+        "High-waisted bottoms to create the illusion of fuller hips"
+      ]
+    }
+  };
+
+  let current = 0;
+  let answers = new Array(questions.length).fill(null);
+  let selected = null;
+
+  function render() {
+    const q = questions[current];
+    document.getElementById('q-num').textContent = `Question ${current + 1}`;
+    document.getElementById('q-text').textContent = q.text;
+    document.getElementById('progress-label').textContent = `${current + 1} of ${questions.length}`;
+    document.getElementById('progress-fill').style.width = `${((current + 1) / questions.length) * 100}%`;
+
+    const container = document.getElementById('options');
+    container.innerHTML = '';
+    q.options.forEach((opt, i) => {
+      const div = document.createElement('div');
+      div.className = 'option' + (answers[current] === i ? ' selected' : '');
+      div.innerHTML = `<span class="opt-icon">${opt.icon}</span><span>${opt.text}</span>`;
+      div.onclick = () => selectOption(i);
+      container.appendChild(div);
+    });
+
+    document.getElementById('btn-back').classList.toggle('hidden', current === 0);
+    const isLast = current === questions.length - 1;
+    const btn = document.getElementById('btn-next');
+    btn.textContent = isLast ? 'See My Result 🎉' : 'Next →';
+    btn.disabled = answers[current] === null;
+  }
+
+  function selectOption(i) {
+    answers[current] = i;
+    document.querySelectorAll('.option').forEach((el, idx) => {
+      el.classList.toggle('selected', idx === i);
+    });
+    document.getElementById('btn-next').disabled = false;
+  }
+
+  function goNext() {
+    if (answers[current] === null) return;
+    if (current < questions.length - 1) {
+      current++;
+      render();
+    } else {
+      showResult();
+    }
+  }
+
+  function goBack() {
+    if (current > 0) { current--; render(); }
+  }
+
+  function showResult() {
+    const totals = { apple: 0, pear: 0, hourglass: 0, rect: 0, inv: 0 };
+    questions.forEach((q, qi) => {
+      if (answers[qi] !== null) {
+        const scores = q.options[answers[qi]].scores;
+        Object.keys(scores).forEach(k => totals[k] += scores[k]);
+      }
+    });
+    const winner = Object.keys(totals).reduce((a, b) => totals[a] > totals[b] ? a : b);
+    const r = results[winner];
+
+    document.getElementById('quiz-section').style.display = 'none';
+    const rs = document.getElementById('result-section');
+    rs.style.display = 'block';
+    document.getElementById('r-emoji').textContent = r.emoji;
+    document.getElementById('r-type').textContent = r.type;
+    document.getElementById('r-subtitle').textContent = r.subtitle;
+    const ul = document.getElementById('r-tips');
+    ul.innerHTML = '';
+    r.tips.forEach(tip => {
+      const li = document.createElement('li');
+      li.textContent = tip;
+      ul.appendChild(li);
+    });
+  }
+
+  function retake() {
+    current = 0;
+    answers = new Array(questions.length).fill(null);
+    document.getElementById('result-section').style.display = 'none';
+    document.getElementById('quiz-section').style.display = 'block';
+    render();
+  }
+
+  render();
+</script>
+</body>
+</html>
